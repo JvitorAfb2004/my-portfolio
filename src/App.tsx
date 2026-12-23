@@ -1094,6 +1094,32 @@ export default function App() {
                   </div>
                 </motion.div>
 
+                {/* Marlos Cardoso */}
+                <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
+                  <div className="portfolio-media bg-[#2B1014] w-full flex items-center justify-center shrink-0 overflow-hidden">
+                    <img src="/marloscardoso.png" alt="Marlos Cardoso" width="1270" height="720" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                  </div>
+                  <div className="p-6 md:flex md:flex-col md:flex-grow">
+                    <span className="font-mono text-[14px] md:text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
+                      {t('projects.marlos.category')}
+                    </span>
+                    <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
+                      Marlos Cardoso
+                    </h3>
+                    <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
+                      {t('projects.marlos.body')}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">TanStack Start</span>
+                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">React</span>
+                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">PostgreSQL</span>
+                    </div>
+                    <a href="https://marloscardoso.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
+                      marloscardoso.com <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </motion.div>
+
              </motion.div>
           </div>
         </section>
