@@ -118,6 +118,95 @@ html {
   display: none !important;
 }
 
+.glass-tabs-tint {
+  background-color: rgba(20, 33, 61, 0.06);
+}
+
+.portfolio-header {
+  --header-bg: rgba(231, 227, 220, 0.9);
+  --header-border: rgba(20, 33, 61, 0.10);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portfolio-header[data-scrolling="true"] {
+  --header-bg: rgba(231, 227, 220, 0.26);
+  --header-border: transparent;
+  opacity: 0.4;
+}
+
+.portfolio-header-bar {
+  height: 5rem;
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    backdrop-filter 0.45s ease,
+    -webkit-backdrop-filter 0.45s ease;
+}
+
+.portfolio-header[data-scrolling="true"] .portfolio-header-bar {
+  height: 3.5rem;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.portfolio-header-overlay {
+  position: fixed;
+  inset: 5rem 0 0;
+  z-index: 55;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, backdrop-filter;
+}
+
+.portfolio-header-overlay[data-visible="true"] {
+  opacity: 1;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.testimonial-nav-btn {
+  width: 2.5rem;
+  padding-inline: 0;
+}
+
+@media (max-width: 359px) {
+  .portfolio-header-cta {
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-header,
+  .portfolio-header-bar,
+  .portfolio-header-overlay {
+    transition: none;
+  }
+
+  .portfolio-header[data-scrolling="true"] {
+    --header-bg: rgba(231, 227, 220, 0.9);
+    --header-border: rgba(20, 33, 61, 0.10);
+    opacity: 1;
+  }
+
+  .portfolio-header[data-scrolling="true"] .portfolio-header-bar {
+    height: 5rem;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
 /* Buttons and links: pointer cursor + subtle press depth */
 a[href],
 button,
@@ -140,93 +229,6 @@ button:active,
   }
 }
 
-/* Testimonials infinite marquee */
-.marquee {
-  overflow: hidden;
-}
-
-.marquee__track {
-  display: flex;
-  width: max-content;
-  cursor: grab;
-  animation: marquee 20s linear infinite;
-}
-
-/* Held-drag: the pointer handler in App.tsx scrubs animation-delay */
-.marquee__track[data-dragging] {
-  cursor: grabbing;
-  user-select: none;
-}
-
-.marquee:hover .marquee__track,
-.marquee--paused .marquee__track {
-  animation-play-state: paused;
-}
-
-.marquee__group {
-  display: flex;
-  gap: 1.5rem;
-  padding-right: 1.5rem;
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee__track {
-    /* Auto-scroll off, but the animation stays frozen in place so a deliberate
-       held-drag can still scrub it. */
-    animation-play-state: paused;
-  }
-}
-
-@media (max-width: 767px) {
-  .marquee {
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .marquee::-webkit-scrollbar {
-    display: none;
-  }
-
-  .marquee__track {
-    animation: none;
-  }
-}
-
-.portfolio-card {
-  display: block;
-  height: auto;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.portfolio-media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: auto;
-  min-height: 192px;
-}
-
-.portfolio-image {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .lift-card {
   transition: transform 0.3s ease;
 }
@@ -237,6 +239,35 @@ button:active,
   box-shadow: 0 16px 40px rgba(20, 33, 61, 0.10) !important;
 }
 
+.pain-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+.pain-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(20, 33, 61, 0.075), rgba(20, 33, 61, 0.015));
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pain-card:hover {
+  transform: translateY(-6px) !important;
+  border-color: rgba(20, 33, 61, 0.24);
+  box-shadow: 0 16px 40px rgba(20, 33, 61, 0.10) !important;
+}
+
+.pain-card:hover::after {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lift-card {
     transition: none;
@@ -245,15 +276,17 @@ button:active,
   .lift-card:hover {
     transform: none !important;
   }
-}
 
-@media (min-width: 768px) {
-  .portfolio-card {
-    display: flex;
+  .pain-card {
+    transition: none;
   }
 
-  .portfolio-media {
-    aspect-ratio: auto;
-    height: 192px;
+  .pain-card::after {
+    transition: none;
+  }
+
+  .pain-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
   }
 }

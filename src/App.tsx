@@ -1,60 +1,16 @@
-import { ArrowRight, ArrowUp, BrainCircuit, ChevronDown, Code2, Languages, Linkedin, Star } from 'lucide-react';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUp, BrainCircuit, Code2, Languages, Linkedin } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import 'lenis/dist/lenis.css';
+import PortfolioHeader, { type SectionId } from './components/portfolio-header/PortfolioHeader';
+import ProjectsSection from './components/projects/ProjectsSection';
+import TestimonialsSection from './components/testimonials/TestimonialsSection';
 import { getSavedLanguage, i18n, translate, type Language } from './i18n';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const languageOptions: Array<{ code: Language; label: string }> = [
-  { code: 'pt-BR', label: 'Português (Brasil)' },
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Español' },
-  { code: 'pt-PT', label: 'Português (Portugal)' },
-];
-
-function LanguageFlag({ language }: { language: Language }) {
-  const commonProps = { viewBox: '0 0 36 24', className: 'h-4 w-6 shrink-0 rounded-[2px]', 'aria-hidden': true as const };
-
-  if (language === 'pt-BR') return (
-    <svg {...commonProps}>
-      <rect width="36" height="24" fill="#009739" />
-      <path d="M18 3 32 12 18 21 4 12Z" fill="#FFDF00" />
-      <circle cx="18" cy="12" r="5.2" fill="#002776" />
-      <path d="M13 10.8c3.3-.8 6.6-.2 9.6 1.5" fill="none" stroke="#fff" strokeWidth=".8" />
-    </svg>
-  );
-
-  if (language === 'en') return (
-    <svg {...commonProps}>
-      <rect width="36" height="24" fill="#012169" />
-      <path d="m0 0 36 24M36 0 0 24" stroke="#fff" strokeWidth="5" />
-      <path d="m0 0 36 24M36 0 0 24" stroke="#C8102E" strokeWidth="2" />
-      <path d="M18 0v24M0 12h36" stroke="#fff" strokeWidth="8" />
-      <path d="M18 0v24M0 12h36" stroke="#C8102E" strokeWidth="4" />
-    </svg>
-  );
-
-  if (language === 'es') return (
-    <svg {...commonProps}>
-      <rect width="36" height="24" fill="#AA151B" />
-      <path d="M0 6h36v12H0z" fill="#F1BF00" />
-    </svg>
-  );
-
-  return (
-    <svg {...commonProps}>
-      <rect width="14" height="24" fill="#046A38" />
-      <rect x="14" width="22" height="24" fill="#DA291C" />
-      <circle cx="14" cy="12" r="4.2" fill="#FFCD00" />
-      <circle cx="14" cy="12" r="2.6" fill="#fff" />
-      <path d="M11.8 10.5h4.4v2.1a2.2 2.2 0 0 1-4.4 0z" fill="#DA291C" />
-    </svg>
-  );
-}
 
 const revealVariants = {
   hidden: { opacity: 0, y: 36, filter: 'blur(8px)' },
@@ -93,126 +49,16 @@ function TiltCard({ children, className, ...props }: TiltCardProps) {
   );
 }
 
-const testimonialsData = [
-  { rating: 5.0 },
-  { rating: 4.8 },
-  { rating: 5.0 },
-  { rating: 5.0 },
-  { rating: 5.0 },
-];
-
-function StarRating({ rating }: { rating: number }) {
-  const stars = Math.round(rating);
-  return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex gap-0.5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Star
-            key={i}
-            className={`w-4 h-4 ${i < stars ? 'fill-brand-accent text-brand-accent' : 'text-white/15'}`}
-            strokeWidth={1.5}
-          />
-        ))}
-      </div>
-      <span className="font-mono text-[13px] font-medium text-white/50">{rating.toFixed(1)}</span>
-    </div>
-  );
-}
-
-function TestimonialCard({
-  text,
-  project,
-  rating,
-  index,
-  group,
-  expanded,
-  onToggle,
-  language,
-}: {
-  text: string;
-  project: string;
-  rating: number;
-  index: number;
-  group: number;
-  expanded: boolean;
-  onToggle: () => void;
-  language: Language;
-  key?: React.Key;
-}) {
-  const textRef = useRef<HTMLParagraphElement>(null);
-  const [clamped, setClamped] = useState(false);
-  const textId = `testimonial-${group}-${index}`;
-
-  useLayoutEffect(() => {
-    const element = textRef.current;
-    if (!element) return;
-
-    // With the clamp removed the text always fits, so only measure while collapsed.
-    const measure = () => {
-      if (expanded) return;
-      setClamped(element.scrollHeight > element.clientHeight + 1);
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [expanded]);
-
-  return (
-    <div className="lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg p-8 flex flex-col w-[min(86vw,380px)] shrink-0">
-      <div className="flex items-start justify-between mb-6">
-        <span className="font-mono text-[14px] text-white/40 uppercase tracking-[1.4px] leading-tight pr-2 line-clamp-2">
-          {project}
-        </span>
-        <span className="font-mono text-[14px] font-medium text-white/40 shrink-0">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </div>
-      <p
-        ref={textRef}
-        id={textId}
-        className={`font-sans text-[16px] leading-[26px] text-white/50 ${expanded ? '' : 'line-clamp-4'}`}
-      >
-        “{text}”
-      </p>
-      {(expanded || clamped) && (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={expanded}
-          aria-controls={textId}
-          className="font-mono text-[13px] uppercase tracking-[1.3px] font-medium text-brand-accent hover:text-brand-accent/70 transition-colors mt-1.5 py-1.5 self-start"
-        >
-          {translate(language, expanded ? 'testimonials.readLess' : 'testimonials.readMore')}
-        </button>
-      )}
-      <div className="mt-auto pt-6">
-        <StarRating rating={rating} />
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
-  const [activeSection, setActiveSection] = useState('servicos');
-  const [expandedTestimonial, setExpandedTestimonial] = useState<number | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionId>('servicos');
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [compactHeader, setCompactHeader] = useState(false);
   const [language, setLanguage] = useState<Language>(getSavedLanguage);
-  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
   const shouldReduceMotion = useReducedMotion() ?? false;
-  const { scrollY } = useScroll();
-  const headerWidth = useTransform(scrollY, [0, 140], ['min(1200px, calc(100% - 2rem))', 'min(880px, calc(100% - 1.5rem))'], { clamp: true });
   const rootRef = useRef<HTMLDivElement>(null);
-  const languageMenuRef = useRef<HTMLDivElement>(null);
-  const languageTriggerRef = useRef<HTMLButtonElement>(null);
   const cursorHorizontalRef = useRef<SVGSVGElement>(null);
   const cursorVerticalRef = useRef<SVGSVGElement>(null);
   const turbulenceXRef = useRef<SVGFETurbulenceElement>(null);
   const turbulenceYRef = useRef<SVGFETurbulenceElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const indicatorRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   
   const methodSectionRef = useRef<HTMLElement>(null);
@@ -221,82 +67,7 @@ export default function App() {
   const step2Ref = useRef<HTMLDivElement>(null);
   const step3Ref = useRef<HTMLDivElement>(null);
   const servicesGridRef = useRef<HTMLDivElement>(null);
-  const marqueeTrackRef = useRef<HTMLDivElement>(null);
 
-  // Held-drag on the testimonial marquee. Dragging scrubs the loop's phase with
-  // animation-delay instead of adding a transform, so the track always stays wide
-  // enough to cover the container no matter how far it is dragged.
-  useEffect(() => {
-    const track = marqueeTrackRef.current;
-    if (!track) return;
-
-    let offset = 0; // drag position, expressed in seconds of loop time
-    let speed = 0; // px per second, one loop travels half the track
-    let duration = 20; // must match the CSS animation-duration
-    let dragging = false;
-    let moved = false;
-    let startX = 0;
-    let startOffset = 0;
-
-    const apply = () => {
-      // A delay only matters modulo the duration, and it must stay negative so the
-      // loop is already under way instead of waiting out a delay phase.
-      const folded = ((offset % duration) + duration) % duration;
-      track.style.animationDelay = `${-folded}s`;
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return;
-      duration = parseFloat(getComputedStyle(track).animationDuration);
-      if (!duration) return;
-      dragging = true;
-      moved = false;
-      startX = event.clientX;
-      startOffset = offset;
-      speed = track.offsetWidth / 2 / duration;
-      track.dataset.dragging = '';
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
-      const dx = event.clientX - startX;
-      // A few pixels of slack, so a plain click on "Ler mais" is not a drag.
-      if (!moved) {
-        if (Math.abs(dx) < 4) return;
-        moved = true;
-      }
-      event.preventDefault();
-      offset = startOffset - dx / speed;
-      apply();
-    };
-
-    const onPointerUp = () => {
-      if (!dragging) return;
-      dragging = false;
-      delete track.dataset.dragging;
-    };
-
-    // A drag that ends over a card must not also fire that card's button.
-    const onClickCapture = (event: MouseEvent) => {
-      if (!moved) return;
-      moved = false;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-
-    track.addEventListener('pointerdown', onPointerDown);
-    track.addEventListener('click', onClickCapture, true);
-    window.addEventListener('pointermove', onPointerMove, { passive: false });
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-    return () => {
-      track.removeEventListener('pointerdown', onPointerDown);
-      track.removeEventListener('click', onClickCapture, true);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-    };
-  }, []);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -410,7 +181,7 @@ export default function App() {
 
     const ctx = gsap.context(() => {
       // Set up ScrollTrigger for nav sections
-      const sections = ['servicos', 'projetos', 'metodo', 'contato'];
+      const sections: SectionId[] = ['servicos', 'projetos', 'metodo', 'contato'];
       
       sections.forEach(sec => {
         ScrollTrigger.create({
@@ -465,22 +236,6 @@ export default function App() {
             element.textContent = `${prefix}${Math.round(value.current).toLocaleString(document.documentElement.lang)}${suffix}`;
           },
         });
-      });
-
-      gsap.utils.toArray<HTMLElement>('[data-parallax-img]').forEach((image) => {
-        gsap.fromTo(image,
-          { yPercent: -6, scale: 1.08 },
-          {
-            yPercent: 6,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: image.closest('.portfolio-card') ?? image,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.7,
-            },
-          }
-        );
       });
 
       // Deck shuffle: service cards start stacked and spread into the grid on scroll
@@ -567,22 +322,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!navRef.current || !indicatorRef.current) return;
-    const activeEl = navRef.current.querySelector(`[data-section="${activeSection}"]`) as HTMLElement;
-    if (activeEl) {
-      gsap.to(indicatorRef.current, {
-        x: activeEl.offsetLeft,
-        width: activeEl.offsetWidth,
-        duration: 0.3,
-        ease: 'power2.out'
-      });
-    }
-  }, [activeSection, language]);
-
-  useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 600);
-      setCompactHeader(window.scrollY > 24);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -596,26 +337,6 @@ export default function App() {
     document.title = translate(language, 'meta.title');
     document.querySelector('meta[name="description"]')?.setAttribute('content', translate(language, 'meta.description'));
   }, [language]);
-
-  useEffect(() => {
-    if (!showLanguageMenu) return;
-
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!languageMenuRef.current?.contains(event.target as Node)) setShowLanguageMenu(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setShowLanguageMenu(false);
-      languageTriggerRef.current?.focus();
-    };
-
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [showLanguageMenu]);
 
   const t = (key: string, values?: Record<string, string>) => translate(language, key, values);
   const whatsappUrl = `https://wa.me/5574999835227?text=${encodeURIComponent(language === 'en' ? 'Hello, I would like to talk about a project' : language === 'es' ? 'Hola, me gustaría hablar sobre un proyecto' : language === 'pt-PT' ? 'Olá, gostaria de falar sobre um projeto' : 'Olá, gostaria de falar sobre um projeto')}`;
@@ -633,11 +354,17 @@ export default function App() {
   };
   const staggerItemProps = shouldReduceMotion ? {} : { variants: staggerItemVariants };
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
+  const scrollToSection = (id: SectionId) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(`#${id}`, { offset: -80 }); // offset for header height
+      return;
     }
+    document.getElementById(id)?.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    e.preventDefault();
+    scrollToSection(id);
   };
 
   return (
@@ -672,83 +399,12 @@ export default function App() {
       </div>
 
       {/* Header */}
-      <motion.header
-        style={shouldReduceMotion ? undefined : { width: headerWidth }}
-        className={`sticky z-50 mx-auto flex justify-center px-0 transition-[top] duration-300 ${compactHeader ? 'top-4' : 'top-0'}`}
-      >
-        <div className={`flex h-20 w-full items-center justify-between border border-white/[0.06] bg-black/70 px-3 backdrop-blur-md transition-[border-radius,box-shadow] duration-300 sm:px-6 ${compactHeader ? 'rounded-full shadow-lg' : 'rounded-b-2xl border-x-0 border-t-0'}`}>
-          <div className="flex items-center gap-1 font-display font-bold text-2xl tracking-tight text-white">
-            JVITOR
-            <span className="hidden font-mono text-[13px] uppercase tracking-[1.3px] font-normal text-white/50 mt-1 ml-1 sm:inline">
-              DEV
-            </span>
-          </div>
-          <nav ref={navRef} className="hidden md:flex items-center gap-6 relative">
-            <div 
-              ref={indicatorRef} 
-              className="absolute bottom-0 h-[2px] bg-brand-accent"
-              style={{ left: 0, width: 0 }}
-            />
-            <a href="#servicos" data-section="servicos" onClick={(e) => handleNavClick(e, 'servicos')} className={`pb-1 font-mono text-[13px] font-bold tracking-[0.65px] transition-colors ${activeSection === 'servicos' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{t('nav.services')}</a>
-            <a href="#projetos" data-section="projetos" onClick={(e) => handleNavClick(e, 'projetos')} className={`pb-1 font-mono text-[13px] font-medium tracking-[0.65px] transition-colors ${activeSection === 'projetos' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{t('nav.projects')}</a>
-            <a href="#metodo" data-section="metodo" onClick={(e) => handleNavClick(e, 'metodo')} className={`pb-1 font-mono text-[13px] font-medium tracking-[0.65px] transition-colors ${activeSection === 'metodo' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{t('nav.method')}</a>
-            <a href="#contato" data-section="contato" onClick={(e) => handleNavClick(e, 'contato')} className={`pb-1 font-mono text-[13px] font-medium tracking-[0.65px] transition-colors ${activeSection === 'contato' ? 'text-white' : 'text-white/50 hover:text-white'}`}>{t('nav.contact')}</a>
-          </nav>
-          <div className="flex items-center gap-1 sm:gap-2 md:gap-4">
-          <div className="relative" ref={languageMenuRef}>
-            <button
-              ref={languageTriggerRef}
-              type="button"
-              aria-label={`${t('aria.language')}: ${languageOptions.find((option) => option.code === language)?.label}`}
-              aria-expanded={showLanguageMenu}
-              aria-controls="language-menu"
-              onClick={() => setShowLanguageMenu((open) => !open)}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2 py-2 text-[11px] text-white transition-colors hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent md:gap-2 md:px-3 md:text-sm"
-            >
-              <LanguageFlag language={language} />
-              <span>{language}</span>
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showLanguageMenu ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
-            <AnimatePresence>
-            {showLanguageMenu && (
-              <motion.div
-                id="language-menu"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.98 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: 'easeOut' }}
-                style={{ transformOrigin: 'top right' }}
-                className="absolute right-0 top-full z-50 mt-2 min-w-52 overflow-hidden rounded-2xl border border-black/10 bg-white p-1.5 text-black shadow-xl"
-                role="group"
-                aria-label={t('aria.language')}
-              >
-                {languageOptions.map((option) => (
-                  <button
-                    key={option.code}
-                    type="button"
-                    aria-pressed={language === option.code}
-                    onClick={() => {
-                      setLanguage(option.code);
-                      setShowLanguageMenu(false);
-                      languageTriggerRef.current?.focus();
-                    }}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${language === option.code ? 'bg-black/[0.06] font-semibold' : 'hover:bg-black/[0.04]'}`}
-                  >
-                    <LanguageFlag language={option.code} />
-                    <span className="flex-1">{option.label}</span>
-                    {language === option.code && <span aria-hidden="true" className="text-brand-gray">✓</span>}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-            </AnimatePresence>
-          </div>
-          <a href="#contato" onClick={(e) => handleNavClick(e, 'contato')} className="bg-brand-accent text-black px-3 py-2 md:px-6 md:py-3 rounded-full font-mono text-[11px] md:text-[13px] font-medium tracking-[0.65px] hover:bg-brand-accent/90 transition-colors">
-            {t('nav.cta')}
-          </a>
-          </div>
-        </div>
-      </motion.header>
+      <PortfolioHeader
+        activeSection={activeSection}
+        language={language}
+        onLanguageChange={setLanguage}
+        onNavigate={scrollToSection}
+      />
 
       <main>
         {/* Hero Section */}
@@ -779,19 +435,19 @@ export default function App() {
         </section>
 
         {/* Stats Section */}
-        <section className="bg-brand-surface border-y border-white/[0.06] py-12 px-6">
-          <motion.div className="max-w-[1200px] mx-auto grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-4 md:gap-0 divide-x-0 md:divide-x divide-white/[0.06]" {...staggerProps}>
-            <motion.div className="flex flex-col items-center" {...staggerItemProps}>
-              <span className="font-display text-[32px] leading-[40px] font-bold text-white tabular-nums" data-counter="20" data-suffix="+">20+</span>
-              <span className="font-mono text-[13px] uppercase tracking-[1.3px] font-medium text-white/40 mt-2">{t('stats.projects')}</span>
+        <section className="bg-brand-surface border-y border-white/[0.06] px-6 py-0 sm:py-12">
+          <motion.div className="max-w-[1200px] mx-auto grid grid-cols-1 divide-y divide-white/[0.06] sm:grid-cols-3 sm:divide-x sm:divide-y-0" {...staggerProps}>
+            <motion.div className="flex items-center justify-between gap-6 px-1 py-5 sm:flex-col sm:justify-center sm:gap-0 sm:px-4 sm:py-0" {...staggerItemProps}>
+              <span className="font-display text-[28px] leading-[34px] font-bold text-white tabular-nums shrink-0 sm:text-[32px] sm:leading-[40px]" data-counter="20" data-suffix="+">20+</span>
+              <span className="max-w-[210px] text-right font-mono text-[11px] uppercase leading-[1.45] tracking-[1.1px] font-medium text-white/40 sm:mt-2 sm:max-w-none sm:text-center sm:text-[13px] sm:tracking-[1.3px]">{t('stats.projects')}</span>
             </motion.div>
-            <motion.div className="flex flex-col items-center" {...staggerItemProps}>
-              <span className="font-display text-[32px] leading-[40px] font-bold text-white tabular-nums" data-counter="400" data-prefix="R$" data-suffix={language === 'en' ? 'k+' : ' mil +'}>R$400 mil +</span>
-              <span className="font-mono text-[13px] uppercase tracking-[1.3px] font-medium text-white/40 mt-2 text-center">{t('stats.volume')}</span>
+            <motion.div className="flex items-center justify-between gap-6 px-1 py-5 sm:flex-col sm:justify-center sm:gap-0 sm:px-4 sm:py-0" {...staggerItemProps}>
+              <span className="font-display text-[28px] leading-[34px] font-bold text-white tabular-nums shrink-0 sm:text-[32px] sm:leading-[40px]">{t('stats.volumeValue')}</span>
+              <span className="max-w-[210px] text-right font-mono text-[11px] uppercase leading-[1.45] tracking-[1.1px] font-medium text-white/40 sm:mt-2 sm:max-w-none sm:text-center sm:text-[13px] sm:tracking-[1.3px]">{t('stats.volume')}</span>
             </motion.div>
-            <motion.div className="flex flex-col items-center col-span-2 md:col-span-1" {...staggerItemProps}>
-              <span className="font-display text-[32px] leading-[40px] font-bold text-white tabular-nums" data-counter="3" data-suffix="+">3+</span>
-              <span className="font-mono text-[13px] uppercase tracking-[1.3px] font-medium text-white/40 mt-2">{t('stats.years')}</span>
+            <motion.div className="flex items-center justify-between gap-6 px-1 py-5 sm:flex-col sm:justify-center sm:gap-0 sm:px-4 sm:py-0" {...staggerItemProps}>
+              <span className="font-display text-[28px] leading-[34px] font-bold text-white tabular-nums shrink-0 sm:text-[32px] sm:leading-[40px]" data-counter="3" data-suffix="+">3+</span>
+              <span className="max-w-[210px] text-right font-mono text-[11px] uppercase leading-[1.45] tracking-[1.1px] font-medium text-white/40 sm:mt-2 sm:max-w-none sm:text-center sm:text-[13px] sm:tracking-[1.3px]">{t('stats.years')}</span>
             </motion.div>
           </motion.div>
         </section>
@@ -872,7 +528,7 @@ export default function App() {
             
             <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8" {...staggerProps}>
               {/* Pain Point 1 */}
-              <motion.div className="glass-card lift-card rounded-lg p-8 flex flex-col" {...staggerItemProps}>
+              <motion.div className="glass-card pain-card rounded-lg p-8 flex flex-col" {...staggerItemProps}>
                 <img src="/icons/3d/calculator.png" alt="" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async" className="w-20 h-20 object-contain mb-4" />
                 <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-3">
                   {t('pain.growth.title')}
@@ -883,7 +539,7 @@ export default function App() {
               </motion.div>
 
               {/* Pain Point 2 */}
-              <motion.div className="glass-card lift-card rounded-lg p-8 flex flex-col" {...staggerItemProps}>
+              <motion.div className="glass-card pain-card rounded-lg p-8 flex flex-col" {...staggerItemProps}>
                 <img src="/icons/3d/chat-bubble.png" alt="" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async" className="w-20 h-20 object-contain mb-4" />
                 <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-3">
                   {t('pain.whatsapp.title')}
@@ -894,7 +550,7 @@ export default function App() {
               </motion.div>
 
               {/* Pain Point 3 */}
-              <motion.div className="glass-card lift-card rounded-lg p-8 flex flex-col" {...staggerItemProps}>
+              <motion.div className="glass-card pain-card rounded-lg p-8 flex flex-col" {...staggerItemProps}>
                 <img src="/icons/3d/bulb.png" alt="" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async" className="w-20 h-20 object-contain mb-4" />
                 <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-3">
                   {t('pain.idea.title')}
@@ -908,256 +564,10 @@ export default function App() {
         </section>
 
         {/* Portfolio Section */}
-        <section id="projetos" className="bg-brand-surface border-y border-white/[0.06] pt-32 pb-20 px-6">
-          <div className="max-w-[1200px] mx-auto flex flex-col gap-16">
-            <motion.h2 className="font-display font-[700] text-[40px] leading-[48px] tracking-[-0.8px] text-white" {...revealProps}>
-              {t('projects.title')}
-            </motion.h2>
-
-            {/* Bento Grid */}
-            <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8" {...staggerProps}>
-              
-              {/* Vet Anesthesia Pro */}
-              <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                <div className="portfolio-media bg-[#0A1628] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src="/vet.png" alt="Vet Anesthesia Pro" width="1920" height="937" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="p-6 md:flex md:flex-col md:flex-grow">
-                  <span className="font-mono text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                    {t('projects.vet.category')}
-                  </span>
-                  <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                    Vet Anesthesia Pro
-                  </h3>
-                  <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                    {t('projects.vet.body')}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">React</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Node.js</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">PostgreSQL</span>
-                  </div>
-                  <a href="#" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                    vetanesthesiapro.com <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </motion.div>
-
-              {/* Nexo Delivery - Medium */}
-              <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                 <div className="portfolio-media bg-[#0F1A0A] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src="/nexo.webp" alt="Nexo Delivery" width="1024" height="1024" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                </div>
-                 <div className="p-6 md:flex md:flex-col md:flex-grow">
-                  <span className="font-mono text-[14px] md:text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                    {t('projects.delivery.category')}
-                  </span>
-                  <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                    Nexo Delivery
-                  </h3>
-                  <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                    {t('projects.delivery.body')}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Next.js</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Prisma</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Socket.io</span>
-                  </div>
-                  <a href="#" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                    nexodelivery.app <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </motion.div>
-
-              {/* GlowApp - Small */}
-              <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full relative" data-hover-lift {...staggerItemProps}>
-                <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm border border-white/[0.06] rounded-xl px-3 py-1 flex items-center gap-1.5 z-10 shadow-sm">
-                   <div className="w-2.5 h-2.5 rounded-full bg-blue-300 border border-blue-900/10"></div>
-                   <span className="font-mono text-[12px] text-white/80">{t('projects.foreign')}</span>
-                </div>
-                <div className="portfolio-media bg-[#1A0A1A] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src="/glowapp.webp" alt="GlowApp" width="1254" height="1254" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="p-6 md:flex md:flex-col md:flex-grow">
-                  <span className="font-mono text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                    {t('projects.glow.category')}
-                  </span>
-                  <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                    GlowApp
-                  </h3>
-                  <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                    {t('projects.glow.body')}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">React Native</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Firebase</span>
-                  </div>
-                  <a href="#" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                    yourglowapp.co <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </motion.div>
-
-               {/* AcheiCasa - Small */}
-               <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                <div className="portfolio-media bg-[#0A1A14] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src="/acheicasa.webp" alt="AcheiCasa" width="1254" height="1254" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="p-6 md:flex md:flex-col md:flex-grow">
-                  <span className="font-mono text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                    {t('projects.home.category')}
-                  </span>
-                  <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                    AcheiCasa.net
-                  </h3>
-                  <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                    {t('projects.home.body')}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Next.js</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Maps API</span>
-                  </div>
-                  <a href="#" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                    acheicasa.net <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-               </motion.div>
-
-               {/* AlugMotos - Small */}
-               <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                <div className="portfolio-media bg-[#050A1A] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src="/alugmotos.webp" alt="AlugMotos" width="3481" height="3481" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="p-6 md:flex md:flex-col md:flex-grow">
-                  <span className="font-mono text-[14px] md:text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                    {t('projects.moto.category')}
-                  </span>
-                  <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                    AlugMotos
-                  </h3>
-                  <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                    {t('projects.moto.body')}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Angular</span>
-                    <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">Node.js</span>
-                  </div>
-                  <a href="#" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                    alugmotos.com.br <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                 </div>
-               </motion.div>
-
-               {/* EntregaBoy - Small */}
-               <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                 <div className="portfolio-media bg-[#111111] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                   <img src="/icons/entregaboy.png" alt="EntregaBoy" loading="lazy" decoding="async" className="w-32 h-32 object-contain" />
-                 </div>
-                 <div className="p-6 md:flex md:flex-col md:flex-grow">
-                   <span className="font-mono text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                      {t('projects.delivery.category')}
-                   </span>
-                    <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                      EntregaBoy
-                    </h3>
-                    <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                       {t('projects.eboy.body')}
-                    </p>
-                    <a href="https://entregaboy.com.br" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                     entregaboy.com.br <ArrowRight className="w-3.5 h-3.5" />
-                   </a>
-                 </div>
-                </motion.div>
-
-                {/* AnunciCar */}
-                <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                  <div className="portfolio-media bg-[#0E3A44] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                    <img src="/icons/anuncicar.png" alt="AnunciCar" loading="lazy" decoding="async" data-parallax-img className="portfolio-image w-full h-full object-cover" />
-                  </div>
-                  <div className="p-6 md:flex md:flex-col md:flex-grow">
-                    <span className="font-mono text-[14px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                       {t('projects.car.category')}
-                    </span>
-                    <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                      AnunciCar
-                    </h3>
-                    <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                       {t('projects.car.body')}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">TanStack</span>
-                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">React Native</span>
-                    </div>
-                    <a href="https://anuncicar.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                      anuncicar.com <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </motion.div>
-
-                {/* Marlos Cardoso */}
-                <motion.div className="portfolio-card lift-card glass-card shadow-[0_4px_20px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden md:flex md:flex-col md:h-full" data-hover-lift {...staggerItemProps}>
-                  <div className="portfolio-media bg-[#2B1014] w-full flex items-center justify-center shrink-0 overflow-hidden">
-                    <img src="/marloscardoso.png" alt="Marlos Cardoso" width="1270" height="720" loading="lazy" decoding="async" sizes="(min-width: 768px) 384px, calc(100vw - 48px)" data-parallax-img className="portfolio-image w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                  </div>
-                  <div className="p-6 md:flex md:flex-col md:flex-grow">
-                    <span className="font-mono text-[14px] md:text-[16px] text-white/40 uppercase tracking-[1.6px] mb-2 leading-tight">
-                      {t('projects.marlos.category')}
-                    </span>
-                    <h3 className="font-display font-[600] text-[24px] leading-[31px] tracking-[-0.24px] text-white mb-1">
-                      Marlos Cardoso
-                    </h3>
-                    <p className="font-sans text-[16px] leading-[26px] text-white/50 mb-4 md:flex-grow">
-                      {t('projects.marlos.body')}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">TanStack Start</span>
-                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">React</span>
-                      <span className="bg-white/[0.06] text-white/70 font-mono text-[13px] font-medium px-3 py-1 rounded-full tracking-[0.65px]">PostgreSQL</span>
-                    </div>
-                    <a href="https://marloscardoso.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[16px] font-medium text-white hover:text-brand-accent/70 transition-colors mt-4 md:mt-auto">
-                      marloscardoso.com <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </motion.div>
-
-             </motion.div>
-          </div>
-        </section>
+        <ProjectsSection language={language} />
 
         {/* Testimonials Section */}
-        <section className="bg-brand-surface border-y border-white/[0.06] pt-20 pb-32 px-6">
-          <div className="max-w-[1200px] mx-auto flex flex-col gap-16">
-            <motion.h2 className="font-display font-[700] text-[40px] leading-[48px] tracking-[-0.8px] text-white max-w-[768px]" {...revealProps}>
-              {t('testimonials.title')}
-            </motion.h2>
-            <div className={`marquee focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent ${expandedTestimonial === null ? '' : 'marquee--paused'}`} role="region" aria-label={t('testimonials.title')} tabIndex={0}>
-              <div className="marquee__track" ref={marqueeTrackRef}>
-                {[0, 1].map((group) => (
-                  <div
-                    key={group}
-                    className="marquee__group"
-                    aria-hidden={group === 1 ? true : undefined}
-                    inert={group === 1}
-                  >
-                    {testimonialsData.map((t, i) => (
-                      <TestimonialCard
-                        key={`${group}-${i}`}
-                        text={translate(language, `testimonials.${i}.text`)}
-                        project={translate(language, `testimonials.${i}.project`)}
-                        rating={t.rating}
-                        language={language}
-                        index={i}
-                        group={group}
-                        expanded={expandedTestimonial === i}
-                        onToggle={() => setExpandedTestimonial((current) => (current === i ? null : i))}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        <TestimonialsSection language={language} />
 
         {/* Mid-page CTA */}
         <section className="bg-brand-surface border-y border-white/[0.06] py-32 px-6">
